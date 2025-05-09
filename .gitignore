@@ -23,3 +23,6 @@ go.work.sum
 
 # env file
 .env
+
+# qdrant storage
+qdrant_storage/
