@@ -1,9 +1,11 @@
-package main
+package qdrant
 
 import (
 	"context"
+	"fmt"
 	"log"
 
+	"github.com/larrymjordan/demorago"
 	"github.com/qdrant/go-client/qdrant"
 )
 
@@ -25,14 +27,14 @@ var documents = []string{
 type DemoDB struct {
 	qc       *qdrant.Client
 	vdim     uint64
-	embedder func(string) []float32
+	embedder demorago.Embedder
 }
 
 // NewDemoDB creates a new DemoDB.
 // It initializes the vector database with
 // the given vector dimension vdim and the
 // embeddings for example documents.
-func NewDemoDB(vdim uint64, embedder func(string) []float32) (*DemoDB, error) {
+func NewDemoDB(vdim uint64, embedder demorago.Embedder) (*DemoDB, error) {
 	qc, err := qdrant.NewClient(&qdrant.Config{
 		Host: "localhost",
 		Port: 6334,
@@ -81,7 +83,7 @@ func initdb(db *DemoDB) error {
 	wait := true
 
 	for i, doc := range documents {
-		embeddings := db.embedder(doc)
+		embeddings, _ := db.embedder(ctx, doc)
 
 		if len(embeddings) == 0 {
 			log.Fatalf("Failed to generate embeddings for document: %v", doc)
@@ -108,8 +110,17 @@ func initdb(db *DemoDB) error {
 // relevant passages to the given prompt.
 // It returns a template string that can be
 // used as a new prompt.
-func (db *DemoDB) Query(prompt string) ([]string, error) {
-	promptEmbeddings := db.embedder(prompt)
+func (db *DemoDB) Query(ctx context.Context, prompt string) ([]string, error) {
+	queryPrompt := fmt.Sprintf(
+		"Represent this sentence for searching relevant passages: %s",
+		prompt,
+	)
+
+	promptEmbeddings, err := db.embedder(ctx, queryPrompt)
+
+	if err != nil {
+		return nil, err
+	}
 
 	limit := uint64(2)
 

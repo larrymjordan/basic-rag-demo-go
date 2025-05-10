@@ -1,4 +1,4 @@
-module github.com/larrymjordan/basic-rag-demo-go
+module github.com/larrymjordan/demorago
 
 go 1.24
 
