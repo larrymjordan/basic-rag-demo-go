@@ -23,18 +23,17 @@ func main() {
 }
 
 func run(ctx context.Context) error {
-	embedder := ollama.MxbaiEmbedLarge
+	var err error
 
-	demoDB, err := qdrant.NewDemoDB(1024, embedder)
+	rag := demorago.RAG{
+		Augment:  ollama.MxbaiEmbedLarge,
+		Generate: ollama.Gemma3,
+	}
+
+	rag.Reciever, err = qdrant.NewDemoDB(1024, rag.Augment)
 
 	if err != nil {
 		return err
-	}
-
-	rag := demorago.RAG{
-		Reciever: demoDB,
-		Augment:  embedder,
-		Generate: ollama.Gemma3,
 	}
 
 	fmt.Print("Enter a prompt: ")
