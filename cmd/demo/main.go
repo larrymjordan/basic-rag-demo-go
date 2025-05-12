@@ -30,11 +30,15 @@ func run(ctx context.Context) error {
 		Generate: ollama.Gemma3,
 	}
 
-	rag.Reciever, err = qdrant.NewDemoDB(1024, rag.Augment)
+	demoDB, err := qdrant.NewDemoDB(1024, rag.Augment)
 
 	if err != nil {
 		return err
 	}
+
+	defer demoDB.Close()
+
+	rag.Reciever = demoDB
 
 	fmt.Print("Enter a prompt: ")
 	scanner := bufio.NewScanner(os.Stdin)
