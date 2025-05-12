@@ -14,9 +14,9 @@ type VectorDB interface {
 	Query(_ context.Context, prompt string) ([]string, error)
 }
 
-// Embedder is the component that will be used to
+// Embeddings is the component that will be used to
 // generate embeddings from an input.
-type Embedder func(_ context.Context, input string) ([]float32, error)
+type Embeddings func(_ context.Context, input string) ([]float32, error)
 
 // LLM is the component that will be used
 // to generate the response from the prompt
@@ -27,7 +27,7 @@ type LLM func(_ context.Context, prompt string) (string, error)
 // it contains the retriever, the embedder, and the generator.
 type RAG struct {
 	Reciever VectorDB
-	Augment  Embedder
+	Augment  Embeddings
 	Generate LLM
 }
 

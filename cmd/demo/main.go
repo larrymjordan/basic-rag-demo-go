@@ -51,7 +51,7 @@ func run(ctx context.Context) error {
 			return err
 		}
 
-		fmt.Printf(">>: %s\n", answer)
+		fmt.Printf(">> %s\n", answer)
 		fmt.Print("Enter a prompt: ")
 	}
 
