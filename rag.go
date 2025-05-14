@@ -7,10 +7,10 @@ import (
 	"strings"
 )
 
-// VectorDB is the interface
+// KnowledgeBase is the interface
 // that will be used to retrieve the most relevant
 // embeddings from the demo database.
-type VectorDB interface {
+type KnowledgeBase interface {
 	Query(_ context.Context, prompt string) ([]string, error)
 }
 
@@ -24,9 +24,9 @@ type Embeddings func(_ context.Context, input string) ([]float32, error)
 type LLM func(_ context.Context, prompt string) (string, error)
 
 // RAG is the struct that will be used to run the RAG.
-// it contains the retriever, the embedder, and the generator.
+// it contains the retriever, the embeddings, and the generator.
 type RAG struct {
-	Reciever VectorDB
+	Reciever KnowledgeBase
 	Augment  Embeddings
 	Generate LLM
 }
