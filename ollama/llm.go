@@ -20,6 +20,21 @@ func Gemma3(ctx context.Context, prompt string) (string, error) {
 			openai.UserMessage(prompt),
 		},
 		Model: shared.ChatModel("gemma3:12b-it-qat"),
+		Tools: []openai.ChatCompletionToolParam{{
+			Function: openai.FunctionDefinitionParam{
+				Name:        "get_wheather",
+				Description: openai.String("Get wheather at the given  location"),
+				Parameters: openai.FunctionParameters{
+					"type": "object",
+					"properties": map[string]any{
+						"location": map[string]any{
+							"type": "string",
+						},
+					},
+					"required": []string{"location"},
+				},
+			},
+		}},
 		// this sets the per-retry timeout.
 	}, option.WithRequestTimeout(20*time.Second))
 
