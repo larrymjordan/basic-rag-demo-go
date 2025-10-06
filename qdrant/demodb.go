@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
+	"strconv"
 
 	"github.com/larrymjordan/demorago"
 	"github.com/qdrant/go-client/qdrant"
@@ -35,9 +37,12 @@ type DemoDB struct {
 // the given vector dimension vdim and the
 // embeddings for example documents.
 func NewDemoDB(vdim uint64, embeddings demorago.Embeddings) (*DemoDB, error) {
+	host := os.Getenv("DEMO_DB_HOST")
+	port, _ := strconv.Atoi(os.Getenv("DEMO_DB_PORT"))
+
 	qc, err := qdrant.NewClient(&qdrant.Config{
-		Host: "localhost",
-		Port: 6334,
+		Host: host,
+		Port: port,
 	})
 
 	if err != nil {
